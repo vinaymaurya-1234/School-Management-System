@@ -662,7 +662,7 @@
 .module-page.module-fees .fee-structure-page .fee-form-grid { gap:16px; }
 .module-page.module-fees .fee-structure-page .fee-form label { gap:8px; color:#262626; font-size:12px; font-weight:750; }
 .module-page.module-fees .fee-structure-page .fee-form input,
-.module-page.module-fees .fee-structure-page .fee-form select { width:100%; min-height:48px; padding:0 14px; border:1px solid #dedede; border-radius:10px; background:#fff; color:#171717; font:500 13px inherit; transition:border-color .15s,box-shadow .15s; }
+.module-page.module-fees .fee-structure-page .fee-form select { width:100%; min-height:48px; padding:0 14px; border:1px solid #dedede; border-radius:10px; background:#fff; color:#171717; font-family:inherit; font-size:13px; font-weight:500; transition:border-color .15s,box-shadow .15s; }
 .module-page.module-fees .fee-structure-page .fee-form input:focus,
 .module-page.module-fees .fee-structure-page .fee-form select:focus { outline:0; border-color:#888; box-shadow:0 0 0 3px rgba(0,0,0,.055); }
 .module-page.module-fees .fee-structure-page .fee-form-section { margin:8px 0 0; padding-top:18px; border-top:1px solid #ededed; }
@@ -690,7 +690,7 @@
 .module-page.module-fees .fee-payment-page .fee-payment-form .fee-payment-selected { grid-column:1/-1; }
 .module-page.module-fees .fee-payment-page .fee-payment-form > label { display:grid; min-width:0; gap:8px; color:#262626; font-size:12px; font-weight:750; }
 .module-page.module-fees .fee-payment-page .fee-payment-form > label input,
-.module-page.module-fees .fee-payment-page .fee-payment-form > label select { width:100%; min-height:48px; padding:0 14px; border:1px solid #dedede; border-radius:10px; background:#fff; color:#171717; font:500 13px inherit; }
+.module-page.module-fees .fee-payment-page .fee-payment-form > label select { width:100%; min-height:48px; padding:0 14px; border:1px solid #dedede; border-radius:10px; background:#fff; color:#171717; font-family:inherit; font-size:13px; font-weight:500; }
 .module-page.module-fees .fee-payment-page .fee-payment-form > label input:focus,
 .module-page.module-fees .fee-payment-page .fee-payment-form > label select:focus { outline:0; border-color:#888; box-shadow:0 0 0 3px rgba(0,0,0,.055); }
 .module-page.module-fees .fee-payment-page .fee-payment-searchbox { min-height:49px; border-radius:10px; }
