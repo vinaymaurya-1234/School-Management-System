@@ -11,6 +11,13 @@ import {
   Search,
   SlidersHorizontal,
   Users,
+  CalendarDays,
+  FileCheck2,
+  Settings2,
+  Tag,
+  Wallet,
+  CheckCircle2,
+  ArrowLeft,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
@@ -210,6 +217,12 @@ function ModulePage({ moduleKey }) {
   const [feeAssignYear, setFeeAssignYear] = useState('')
   const [feeAssignClass, setFeeAssignClass] = useState('')
   const [feeAssignStructure, setFeeAssignStructure] = useState('')
+  const [feeInstallmentStructureId, setFeeInstallmentStructureId] = useState('')
+  const [feeInstallmentRows, setFeeInstallmentRows] = useState([])
+  const [feeAdjustmentAccount, setFeeAdjustmentAccount] = useState('')
+  const [feeAdjustmentAmount, setFeeAdjustmentAmount] = useState('')
+  const [feeAdjustmentLabel, setFeeAdjustmentLabel] = useState('Concession')
+  const [feeAdjustmentReason, setFeeAdjustmentReason] = useState('')
   const [feePaymentAccount, setFeePaymentAccount] = useState('')
   const [feePaymentSearch, setFeePaymentSearch] = useState('')
   const [feePaymentResults, setFeePaymentResults] = useState([])
@@ -587,8 +600,9 @@ function ModulePage({ moduleKey }) {
         await apiClient.put(`/fees/structures/${editingFeeStructureId}`, payload)
         setFeeNotice('Fee structure updated. Existing student accounts keep their previously assigned instalment schedule; the updated plan applies to future assignments.')
       } else {
-        await apiClient.post('/fees/structures', payload)
-        setFeeNotice('Fee structure saved. You can now assign it to students in the matching class.')
+        const response = await apiClient.post('/fees/structures', payload)
+        const assignment = response.data?.assignment || {}
+        setFeeNotice(`Fee structure saved. Fees automatically assigned to ${assignment.assigned || 0} enrolled students; ${assignment.alreadyAssigned || 0} already had an account.`)
       }
       setEditingFeeStructureId('')
       setFeeStructureName(''); setFeeComponents([{ name: 'Tuition fee', amount: '' }])
@@ -692,7 +706,7 @@ function ModulePage({ moduleKey }) {
 
   const renderFees = () => {
     const financeRoles = ['principal', 'accountant'].includes(user?.role)
-    const feeTabs = financeRoles ? ['Overview', 'Student dues', 'Payments', 'Fee structure', 'Fee Records', 'Reports'] : ['My fee account', 'Payment history', 'Receipts']
+    const feeTabs = financeRoles ? ['Overview', 'Fee structure', 'Instalments', 'Receipts', 'Payments', 'Fee Adjustment', 'Fee Settings', 'Fee Records', 'Reports'] : ['My fee account', 'Payment history', 'Receipts']
     const activeTab = financeRoles ? feeTab : feeTab === 'Overview' ? 'My fee account' : feeTab
     const accounts = feeData.accounts || []
     const payments = feeData.payments || []
@@ -729,8 +743,30 @@ function ModulePage({ moduleKey }) {
       {feeError && <div className="fee-feedback fee-feedback-error" role="alert">{feeError}<button type="button" onClick={() => setFeeError('')}>Dismiss</button></div>}
       {feeNotice && <div className="fee-feedback" role="status">{feeNotice}<button type="button" onClick={() => setFeeNotice('')}>Dismiss</button></div>}{financeRoles && !feeLoading && !feeError && (!feeOptions.academicYears.length || !feeOptions.classes.length || !feeStudents.length) && <div className="fee-feedback fee-setup-guidance" role="status"><strong>Setup required before fees can be assigned.</strong><span>{!feeOptions.academicYears.length ? ' No academic year is configured for this school.' : ''}{feeOptions.academicYears.length && !feeOptions.classes.length ? ' No classes are configured for the selected academic year.' : ''}{!feeStudents.length ? ' No active student enrollments were found.' : ''} Open Academic Setup and create the academic year, classes/sections, then enroll students. Return here and select Refresh data. The fee module will not create fake records.</span></div>}
       {financeRoles && <section className="fee-pulse-grid"><article><span>Fees assigned</span><strong>{feeData.available ? money(summary.feesAssigned) : '—'}</strong><small>Assigned fee accounts</small></article><article><span>Collected</span><strong>{feeData.available ? money(summary.collected) : '—'}</strong><small>Verified payments only</small></article><article><span>Outstanding</span><strong>{feeData.available ? money(summary.outstanding) : '—'}</strong><small>Remaining account balances</small></article><article><span>Overdue accounts</span><strong>{feeData.available ? Number(summary.overdueAccounts || 0) : '—'}</strong><small>Past-due instalments with balance</small></article></section>}
-      <nav className="fee-workspace-tabs" aria-label="Fees and payments sections">{feeTabs.map((tab) => <button type="button" key={tab} className={activeTab === tab ? 'active' : ''} onClick={() => setFeeTab(tab === 'My fee account' ? 'Overview' : tab)}>{tab}</button>)}</nav>
-      {activeTab === 'Overview' && financeRoles && <section className="fee-overview-grid"><article className="fee-overview-card fee-overview-primary"><span className="variant-kicker">COLLECTION WORKFLOW</span><h3>From fee setup to receipt</h3><p>Each instalment has a due date. Balances change only after a payment is verified.</p><div className="fee-workflow-steps"><button type="button" onClick={() => setFeeTab('Fee structure')}><span>01</span><strong>Fee structure</strong><small>Configure components and instalments</small></button><button type="button" onClick={() => setFeeTab('Student dues')}><span>02</span><strong>Student dues</strong><small>Assign fee plans to enrolled students</small></button><button type="button" onClick={() => setFeeTab('Payments')}><span>03</span><strong>Payments</strong><small>Record and verify offline payments</small></button><button type="button" onClick={() => setFeeTab('Reports')}><span>04</span><strong>Reports & receipts</strong><small>Review balances and confirmed receipts</small></button></div></article><article className="fee-overview-card"><span className="variant-kicker">QUICK ACCESS</span><h3>Finance registers</h3><p>Open a register to manage real records.</p><div className="fee-quick-links">{['Student dues', 'Payments', 'Fee structure', 'Reports'].map((tab) => <button type="button" key={tab} onClick={() => setFeeTab(tab)}><span>{tab}</span><strong>›</strong></button>)}</div></article></section>}
+      {financeRoles && activeTab === 'Overview' && <section className="fee-management-home">
+        <header className="fee-management-heading"><div><span className="variant-kicker">SCHOOL FINANCE</span><h2>Fees &amp; Payments</h2><p>Manage class fees, instalment plans, payment checks and student concessions.</p></div><div className="fee-management-actions"><label>Academic Year<select value={feeYear} onChange={(event) => setFeeYear(event.target.value)}>{feeOptions.academicYears.map((year) => <option key={year._id} value={year._id}>{year.name}</option>)}</select></label><button type="button" className="fee-primary-button" onClick={() => setFeeTab('Payments')}><Plus size={16} /> Collect Payment</button></div></header>
+        <div className="fee-management-columns">
+          <section className="fee-management-panel"><header><Layers3 size={22} /><div><h3>Fee Management</h3><p>Set class fees and manage student receipts.</p></div></header><div className="fee-management-cards">
+            <button type="button" className="fee-management-card fee-card-structure" onClick={() => setFeeTab('Fee structure')}><Tag size={25} /><strong>Fee Structure <ChevronRight size={18} /></strong><span>Create and manage class-wise fee plans and fee components.</span></button>
+            <button type="button" className="fee-management-card fee-card-instalments" onClick={() => setFeeTab('Instalments')}><CalendarDays size={25} /><strong>Instalments <ChevronRight size={18} /></strong><span>Choose instalment count, amount and due dates for each class plan.</span></button>
+            <button type="button" className="fee-management-card fee-card-receipts" onClick={() => setFeeTab('Receipts')}><FileCheck2 size={25} /><strong>Receipts <ChevronRight size={18} /></strong><span>View verified payment receipts, then download or print them.</span></button>
+          </div></section>
+          <section className="fee-management-panel fee-operations-panel"><header><Settings2 size={22} /><div><h3>Fee Operations</h3><p>Handle payments and student-specific fee changes.</p></div></header><div className="fee-operation-list">
+            <button type="button" onClick={() => setFeeTab('Payments')}><Wallet size={21} /><span><strong>Payment Verification</strong><small>Record and verify cash, bank, UPI and cheque payments.</small></span><ChevronRight size={18} /></button>
+            <button type="button" onClick={() => setFeeTab('Fee Adjustment')}><Tag size={21} /><span><strong>Fee Adjustment</strong><small>Apply scholarship, concession, waiver or additional charges.</small></span><ChevronRight size={18} /></button>
+            <button type="button" onClick={() => setFeeTab('Fee Settings')}><Settings2 size={21} /><span><strong>Fee Settings</strong><small>Review academic year, fee categories and accepted methods.</small></span><ChevronRight size={18} /></button>
+          </div></section>
+        </div>
+        <section className="fee-option-guide"><h3><CheckCircle2 size={18} /> What does each option do?</h3><div>
+          <article><Tag size={19} /><strong>Fee Structure</strong><p>Set the total fee and components for each class. Enrolled students are assigned automatically.</p></article>
+          <article><CalendarDays size={19} /><strong>Instalments</strong><p>Set the number of instalments, their amounts and payment due dates.</p></article>
+          <article><FileCheck2 size={19} /><strong>Receipts</strong><p>Find verified receipts and download or print a payment copy.</p></article>
+          <article><Wallet size={19} /><strong>Payment Verification</strong><p>Record payments and approve or reject pending offline transactions.</p></article>
+          <article><Tag size={19} /><strong>Fee Adjustment</strong><p>Increase or reduce one student's payable fee with a recorded reason.</p></article>
+          <article><Settings2 size={19} /><strong>Fee Settings</strong><p>Review the active academic year, fee categories and payment methods.</p></article>
+        </div></section>
+      </section>}
+      {financeRoles && activeTab !== 'Overview' && <div className="fee-subpage-back"><button type="button" onClick={() => setFeeTab('Overview')}><ArrowLeft size={16} /> Back to Fees &amp; Payments</button><span>{activeTab}</span></div>}
       {activeTab === 'Fee Records' && financeRoles && <section className="module-variant-panel fee-ledger-panel fee-records-panel">
         <VariantHeader kicker="FEE COLLECTION REGISTER" title="Payment history" description="A date-wise register of student fee payments. Verified payments are shown by default; older records are available through pagination." chip={`${feeRecordPagination.total} records`} />
         <div className="fee-record-filters">
