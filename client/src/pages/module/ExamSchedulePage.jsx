@@ -309,10 +309,10 @@ function ExamSchedulePage({ mode = "all" }) {
                 <div className="exam-subject">{exam.subjectName}</div>
                 <div className="exam-card-meta"><span>Class {exam.class?.name}</span><span>Section {exam.section?.name}</span></div>
               </div>
-              {isPrincipal && <span className={\`exam-status-pill \${statusClass(status)}\`}>{status}</span>}
+              {isPrincipal && <span className={`exam-status-pill ${statusClass(status)}`}>{status}</span>}
             </div>
             <div className="exam-card-footer">
-              <div className="exam-time"><Clock3 size={15} /><strong>{formatTime(exam.scheduledAt)}{exam.endsAt ? \` – \${formatTime(exam.endsAt)}\` : ''}</strong></div>
+              <div className="exam-time"><Clock3 size={15} /><strong>{formatTime(exam.scheduledAt)}{exam.endsAt ? ` – ${formatTime(exam.endsAt)}` : ''}</strong></div>
               <div className="exam-row-actions">
                 {user?.role === 'teacher' && canEnterMarks(exam) && mode !== 'schedule' && <button className="exam-enter-marks" type="button" onClick={() => setMarksExam(exam)}><FileText size={15} /> Enter marks</button>}
                 {isPrincipal && status === 'Published' && <button className="exam-enter-marks" type="button" onClick={() => navigate('/module/results')}>View results</button>}
