@@ -649,3 +649,7 @@
  .module-page.module-fees .fee-option-guide article:nth-child(2n) { border-right:0; }
  .module-page.module-fees .fee-settings-list article { grid-template-columns:1fr; gap:5px; }
 }
+
+.module-page.module-fees .fee-adjustment-history { flex:1 1 100%; padding-top:10px; border-top:1px solid #e5e5e5; }
+.module-page.module-fees .fee-adjustment-history > strong { display:block; margin-bottom:6px; font-size:11px; }
+.module-page.module-fees .fee-adjustment-history p { margin:4px 0; color:#666; font-size:10px; line-height:1.5; }
