@@ -226,7 +226,8 @@ router.post("/structures", financeOnly, async (req, res, next) => {
     // Keep one active fee plan per class/year for automatic late-admission assignment.
     // Existing student accounts keep their copied instalments and are not modified.
     await FeeStructure.updateMany({ school: req.user.school, academicYear, class: classId, _id: { $ne: structure._id }, active: true }, { $set: { active: false } });
-    res.status(201).json(structure);
+    const assignment = await assignClassAccounts(academicYear, classId, structure, req.user.school);
+    res.status(201).json({ structure, assignment });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ message: "A fee structure with this name already exists for this class and academic year." });
     next(error);
@@ -254,28 +255,54 @@ async function createAccountForEnrollment(enrollment, structure, schoolId) {
   }
 }
 
+async function assignClassAccounts(academicYear, classId, structure, schoolId) {
+  const enrollments = await StudentEnrollment.find({ school: schoolId, academicYear, class: classId, status: "active" }).lean();
+  let assigned = 0;
+  let alreadyAssigned = 0;
+  for (let offset = 0; offset < enrollments.length; offset += 100) {
+    const outcomes = await Promise.all(enrollments.slice(offset, offset + 100).map(enrollment => createAccountForEnrollment(enrollment, structure, schoolId)));
+    assigned += outcomes.filter(Boolean).length;
+    alreadyAssigned += outcomes.filter(value => !value).length;
+  }
+  return { totalEnrolled: enrollments.length, assigned, alreadyAssigned, sectionsIncluded: true };
+}
+
 router.post("/accounts/assign-class", financeOnly, async (req, res, next) => {
   try {
     const { academicYear, classId, feeStructureId } = req.body || {};
     if (![academicYear, classId, feeStructureId].every(idIsValid)) return res.status(400).json({ message: "Choose an academic year, class and fee structure." });
     const structure = await FeeStructure.findOne({ _id: feeStructureId, school: req.user.school, academicYear, class: classId, active: true });
     if (!structure) return res.status(400).json({ message: "Choose the active fee structure for this exact class and academic year." });
-    const enrollments = await StudentEnrollment.find({ school: req.user.school, academicYear, class: classId, status: "active" }).lean();
-    let assigned = 0;
-    let alreadyAssigned = 0;
-    // Process in small batches so whole-school classes with thousands of students
-    // do not generate a long serial chain of database writes.
-    for (let offset = 0; offset < enrollments.length; offset += 100) {
-      const batch = enrollments.slice(offset, offset + 100);
-      const outcomes = await Promise.all(batch.map(enrollment => createAccountForEnrollment(enrollment, structure, req.user.school)));
-      assigned += outcomes.filter(Boolean).length;
-      alreadyAssigned += outcomes.filter(value => !value).length;
-    }
-    res.json({ message: "Class fee assignment completed.", className: String(classId), totalEnrolled: enrollments.length, assigned, alreadyAssigned, sectionsIncluded: true });
+    const assignment = await assignClassAccounts(academicYear, classId, structure, req.user.school);
+    res.json({ message: "Class fee assignment completed.", className: String(classId), ...assignment });
   } catch (error) { next(error); }
 });
 
 // Kept for API compatibility; new UI uses class-wide assignment.
+router.post("/accounts/:accountId/adjustments", financeOnly, async (req, res, next) => {
+  try {
+    const { amount, label, reason } = req.body || {};
+    const value = Number(amount);
+    const cleanLabel = String(label || "").trim();
+    const cleanReason = String(reason || "").trim();
+    if (!idIsValid(req.params.accountId) || !Number.isFinite(value) || value === 0 || Math.abs(value) > 10000000 || !cleanLabel || !cleanReason) {
+      return res.status(400).json({ message: "Choose a valid fee account and enter a non-zero adjustment amount, type and reason." });
+    }
+    const account = await FeeAccount.findOne({ _id: req.params.accountId, school: req.user.school, status: "active" });
+    if (!account) return res.status(404).json({ message: "Student fee account not found." });
+    const totals = await paymentTotals([account._id]);
+    const current = accountView(account, totals);
+    const nextTotal = Math.round((current.totalAmount + value) * 100) / 100;
+    if (nextTotal < current.paidAmount || nextTotal <= 0) {
+      return res.status(409).json({ message: "This adjustment cannot reduce the payable fee below the amount already verified or to zero." });
+    }
+    account.adjustments.push({ label: cleanLabel, amount: Math.round(value * 100) / 100, reason: cleanReason, createdBy: req.user._id, createdAt: new Date() });
+    await account.save();
+    const updatedTotals = await paymentTotals([account._id]);
+    res.status(201).json({ account: accountView(account, updatedTotals) });
+  } catch (error) { next(error); }
+});
+
 router.post("/accounts/assign", financeOnly, async (req, res, next) => {
   try {
     const { studentId, feeStructureId } = req.body;
