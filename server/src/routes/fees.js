@@ -43,13 +43,31 @@ async function paymentTotals(accountIds, reservePending = false) {
 
 function accountView(account, totals) {
   const doc = account.toObject ? account.toObject() : account;
-  const instalments = (doc.instalments || []).map(item => {
-    const paid = totals.get(`${doc._id}:${item._id}`) || 0;
+  const sourceInstalments = (doc.instalments || []).map(item => ({ ...item, amount: Number(item.amount || 0) }));
+  const paidById = new Map(sourceInstalments.map(item => [String(item._id), totals.get(String(doc._id) + ":" + String(item._id)) || 0]));
+  let adjustmentRemaining = Math.round((doc.adjustments || []).reduce((sum, item) => sum + Number(item.amount || 0), 0) * 100) / 100;
+  // Apply adjustments to the instalment ledger too, so a concession cannot leave
+  // the original full instalment amounts collectible. Positive charges go to the
+  // final instalment; discounts reduce unpaid instalment balances from the end.
+  if (adjustmentRemaining > 0 && sourceInstalments.length) {
+    sourceInstalments[sourceInstalments.length - 1].amount += adjustmentRemaining;
+  } else if (adjustmentRemaining < 0) {
+    for (let index = sourceInstalments.length - 1; index >= 0 && adjustmentRemaining < 0; index -= 1) {
+      const item = sourceInstalments[index];
+      const paid = paidById.get(String(item._id)) || 0;
+      const reducible = Math.max(0, item.amount - paid);
+      const reduction = Math.min(reducible, Math.abs(adjustmentRemaining));
+      item.amount = Math.round((item.amount - reduction) * 100) / 100;
+      adjustmentRemaining = Math.round((adjustmentRemaining + reduction) * 100) / 100;
+    }
+  }
+  const instalments = sourceInstalments.map(item => {
+    const paid = paidById.get(String(item._id)) || 0;
     const balance = Math.max(0, Math.round((item.amount - paid) * 100) / 100);
     const status = balance <= 0 ? "paid" : paid > 0 ? "partial" : new Date(item.dueDate) < new Date() ? "overdue" : "pending";
     return { ...item, paid, balance, status };
   });
-  const totalAmount = instalments.reduce((sum, item) => sum + item.amount, 0) + (doc.adjustments || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const totalAmount = instalments.reduce((sum, item) => sum + item.amount, 0);
   const paidAmount = instalments.reduce((sum, item) => sum + item.paid, 0);
   return { ...doc, instalments, totalAmount, paidAmount, balance: Math.max(0, Math.round((totalAmount - paidAmount) * 100) / 100) };
 }
