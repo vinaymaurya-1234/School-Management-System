@@ -321,7 +321,7 @@ function ExamSchedulePage({ mode = "all" }) {
               </div>
             </div>
           </article>
-        })}</div> : <div className="exam-empty"><div><CalendarDays size={22} /></div><h3>{viewFilter === 'completed' ? 'No past exams found' : viewFilter === 'upcoming' ? 'No upcoming exams' : 'No exams scheduled'}</h3><p>{isPrincipal ? 'Create the first exam using the Schedule exams button.' : 'No exam has been scheduled for the classes available to you yet.'}</p></div></section>
+        })}</div> : <div className="exam-empty"><div><CalendarDays size={22} /></div><h3>{viewFilter === 'completed' ? 'No past exams found' : viewFilter === 'upcoming' ? 'No upcoming exams' : 'No exams scheduled'}</h3><p>{isPrincipal ? 'Create the first exam using the Schedule exams button.' : 'No exam has been scheduled for the classes available to you yet.'}</p></div>}</section>
 
       {marksExam && <TeacherMarksEntry exam={marksExam} onClose={() => setMarksExam(null)} />}
       {reviewExam && <PrincipalMarksReview exam={reviewExam} onClose={() => { setReviewExam(null); loadExams().catch((err) => setError(err.response?.data?.message || 'Unable to refresh exam status.')) }} />}
