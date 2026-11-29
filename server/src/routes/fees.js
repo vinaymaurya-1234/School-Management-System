@@ -343,7 +343,7 @@ router.post("/payments/offline", financeOnly, async (req, res, next) => {
     if (!account || !idIsValid(instalmentId) || !account.instalments.some(item => String(item._id) === String(instalmentId)) || !value) return res.status(400).json({ message: "Choose a valid fee account, instalment and positive payment amount." });
     if (!["cash", "upi", "bank_transfer", "cheque"].includes(offlineMethod)) return res.status(400).json({ message: "Choose a valid offline payment method." });
     const totals = await paymentTotals([account._id], true);
-    const item = account.instalments.find(inst => String(inst._id) === String(instalmentId));
+    const item = accountView(account, totals).instalments.find(inst => String(inst._id) === String(instalmentId));
     const paid = totals.get(`${account._id}:${item._id}`) || 0;
     if (value > item.amount - paid + 0.001) return res.status(400).json({ message: "Payment amount exceeds the remaining instalment balance." });
     const payment = await FeePayment.create({ school: req.user.school, account: account._id, student: account.student, instalmentId, amount: value, method: "offline", offlineMethod, reference: String(reference || "").trim(), notes: String(notes || "").trim(), status: "pending_verification", recordedBy: req.user._id });
@@ -387,7 +387,7 @@ router.post("/payments/online/order", async (req, res, next) => {
     const visibleIds = await visibleStudentIds(req);
     const account = await FeeAccount.findOne({ _id: accountId, school: req.user.school, student: { $in: visibleIds || [] }, status: "active" });
     if (!account) return res.status(404).json({ message: "Fee account not found for this login." });
-    const instalment = account.instalments.find(item => String(item._id) === String(instalmentId));
+    const instalment = accountView(account, totals).instalments.find(item => String(item._id) === String(instalmentId));
     const value = safeAmount(amount);
     if (!instalment || !value) return res.status(400).json({ message: "Choose an instalment and enter a positive amount." });
     const totals = await paymentTotals([account._id], true);
