@@ -713,3 +713,41 @@
  .module-page.module-fees .fee-structure-page .fee-existing-row { grid-template-columns:1fr auto; }
  .module-page.module-fees .fee-structure-page .fee-existing-row button { grid-column:1/-1; }
 }
+
+
+/* Finance Desk — editorial workflow directory, intentionally no KPI cards */
+.module-page.module-fees .finance-desk-home { display:grid; gap:24px; padding:18px 2px 30px; }
+.module-page.module-fees .finance-desk-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; }
+.module-page.module-fees .finance-desk-title h2 { margin:7px 0 6px; color:#151515; font-size:clamp(23px,2vw,28px); line-height:1.15; letter-spacing:-.65px; font-weight:750; }
+.module-page.module-fees .finance-desk-title p { margin:0; color:#707070; font-size:13px; line-height:1.6; }
+.module-page.module-fees .finance-desk-actions { display:flex; align-items:flex-end; gap:10px; }
+.module-page.module-fees .finance-desk-actions label { display:grid; gap:6px; color:#666; font-size:10px; font-weight:750; }
+.module-page.module-fees .finance-desk-actions select { min-width:150px; min-height:42px; padding:0 12px; border:1px solid #dedede; border-radius:9px; background:#fff; color:#171717; font:inherit; font-size:12px; }
+.module-page.module-fees .finance-desk-actions .fee-primary-button { min-height:42px; display:flex; align-items:center; gap:7px; padding:0 16px; border-radius:9px; }
+.module-page.module-fees .finance-desk-divider { height:1px; background:#e7e7e7; }
+.module-page.module-fees .finance-desk-directory { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:42px; }
+.module-page.module-fees .finance-desk-group { min-width:0; }
+.module-page.module-fees .finance-desk-group > header { display:flex; align-items:flex-start; gap:13px; margin:2px 0 14px; }
+.module-page.module-fees .finance-desk-group > header > span { display:grid; width:30px; height:30px; flex:none; place-items:center; border-radius:8px; background:#f1f1f1; color:#333; font-size:10px; font-weight:800; }
+.module-page.module-fees .finance-desk-group > header h3 { margin:1px 0 4px; color:#171717; font-size:15px; font-weight:800; }
+.module-page.module-fees .finance-desk-group > header p { margin:0; color:#777; font-size:11px; line-height:1.5; }
+.module-page.module-fees .finance-desk-links { display:grid; }
+.module-page.module-fees .finance-desk-link { display:grid; grid-template-columns:38px minmax(0,1fr) 18px; align-items:center; gap:12px; min-width:0; padding:15px 5px; border:0; border-top:1px solid #ececec; border-radius:0; background:transparent; color:#171717; text-align:left; cursor:pointer; transition:background .15s,padding .15s; }
+.module-page.module-fees .finance-desk-link:last-child { border-bottom:1px solid #ececec; }
+.module-page.module-fees .finance-desk-link:hover { padding-right:10px; padding-left:10px; background:#fafafa; }
+.module-page.module-fees .finance-desk-link:focus-visible { outline:2px solid #777; outline-offset:2px; }
+.module-page.module-fees .finance-desk-link-icon { display:grid; width:36px; height:36px; place-items:center; border:1px solid #e7e7e7; border-radius:9px; background:#fff; color:#222; }
+.module-page.module-fees .finance-desk-link-copy { display:grid; min-width:0; gap:4px; }
+.module-page.module-fees .finance-desk-link-copy strong { color:#202020; font-size:12px; font-weight:800; }
+.module-page.module-fees .finance-desk-link-copy small { color:#777; font-size:10px; line-height:1.5; }
+.module-page.module-fees .finance-desk-link > svg:last-child { color:#777; }
+@media (max-width: 760px) {
+ .module-page.module-fees .finance-desk-heading { align-items:flex-start; flex-direction:column; }
+ .module-page.module-fees .finance-desk-actions { width:100%; flex-wrap:wrap; }
+ .module-page.module-fees .finance-desk-directory { grid-template-columns:1fr; gap:28px; }
+}
+@media (max-width: 430px) {
+ .module-page.module-fees .finance-desk-actions label { flex:1 1 100%; }
+ .module-page.module-fees .finance-desk-actions select { width:100%; }
+ .module-page.module-fees .finance-desk-actions .fee-primary-button { width:100%; justify-content:center; }
+}
