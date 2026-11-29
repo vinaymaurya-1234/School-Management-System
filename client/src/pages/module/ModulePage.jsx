@@ -782,27 +782,24 @@ function ModulePage({ moduleKey }) {
 
       {financeRoles && activeTab === 'Overview' && <section className="finance-desk-home">
         <header className="finance-desk-heading">
-          <div className="finance-desk-title"><span className="variant-kicker">SCHOOL ADMINISTRATION</span><h2>Finance Desk</h2><p>Manage fee plans, instalments, payment verification and student concessions.</p></div>
+          <div className="finance-desk-title"><span className="variant-kicker">SCHOOL ADMINISTRATION</span><h2>Finance Desk</h2><p>Manage fee plans, instalments and payment operations.</p></div>
           <div className="finance-desk-actions"><label>Academic year<select value={feeYear} onChange={(event) => setFeeYear(event.target.value)}>{feeOptions.academicYears.map((year) => <option key={year._id} value={year._id}>{year.name}</option>)}</select></label><button type="button" className="fee-primary-button" onClick={() => { setFeePeriod('all'); setFeeTab('Payments') }}><Plus size={16} /> Collect payment</button></div>
         </header>
-        <div className="finance-desk-divider" />
-        <div className="finance-desk-directory">
-          <section className="finance-desk-group">
-            <header><span>01</span><div><h3>Fee setup</h3><p>Configure what students are required to pay.</p></div></header>
-            <div className="finance-desk-links">
-              <button type="button" className="finance-desk-link" onClick={() => setFeeTab('Fee structure')}><span className="finance-desk-link-icon"><Tag size={19}/></span><span className="finance-desk-link-copy"><strong>Fee structure</strong><small>Create class-wise fee plans and define fee components.</small></span><ChevronRight size={18}/></button>
-              <button type="button" className="finance-desk-link" onClick={() => setFeeTab('Instalments')}><span className="finance-desk-link-icon"><CalendarDays size={19}/></span><span className="finance-desk-link-copy"><strong>Instalment schedule</strong><small>Set the number of instalments, amounts and due dates.</small></span><ChevronRight size={18}/></button>
-              <button type="button" className="finance-desk-link" onClick={() => { setFeePeriod('all'); setFeeTab('Receipts') }}><span className="finance-desk-link-icon"><FileCheck2 size={19}/></span><span className="finance-desk-link-copy"><strong>Receipts</strong><small>Find, download and print verified payment receipts.</small></span><ChevronRight size={18}/></button>
-            </div>
-          </section>
-          <section className="finance-desk-group">
-            <header><span>02</span><div><h3>Payment operations</h3><p>Handle payments and student-specific changes.</p></div></header>
-            <div className="finance-desk-links">
-              <button type="button" className="finance-desk-link" onClick={() => { setFeePeriod('all'); setFeeTab('Payments') }}><span className="finance-desk-link-icon"><Wallet size={19}/></span><span className="finance-desk-link-copy"><strong>Payment verification</strong><small>Record offline payments and verify cash, bank, UPI or cheque entries.</small></span><ChevronRight size={18}/></button>
-              <button type="button" className="finance-desk-link" onClick={() => setFeeTab('Fee Adjustment')}><span className="finance-desk-link-icon"><Tag size={19}/></span><span className="finance-desk-link-copy"><strong>Fee adjustment</strong><small>Apply scholarships, concessions, waivers or additional charges.</small></span><ChevronRight size={18}/></button>
-            </div>
-          </section>
-        </div>
+        <section className="finance-desk-panel">
+          <header className="finance-desk-panel-heading"><span className="finance-desk-panel-icon"><Layers3 size={25}/></span><div><h3>Fee Setup</h3><p>Create and configure fee plans for your school.</p></div></header>
+          <div className="finance-desk-card-grid finance-desk-card-grid-three">
+            <button type="button" className="finance-desk-card finance-desk-card-lilac" onClick={() => setFeeTab('Fee structure')}><span className="finance-desk-card-icon"><Tag size={25}/></span><span className="finance-desk-card-arrow"><ChevronRight size={20}/></span><strong>Fee Structure</strong><small>Create class-wise fee plans and define fee components (Tuition, Exam, Library, etc.).</small></button>
+            <button type="button" className="finance-desk-card finance-desk-card-sage" onClick={() => setFeeTab('Instalments')}><span className="finance-desk-card-icon"><CalendarDays size={25}/></span><span className="finance-desk-card-arrow"><ChevronRight size={20}/></span><strong>Instalments</strong><small>Configure instalment count, amount and due dates for each class plan.</small></button>
+            <button type="button" className="finance-desk-card finance-desk-card-sand" onClick={() => { setFeePeriod('all'); setFeeTab('Receipts') }}><span className="finance-desk-card-icon"><FileCheck2 size={25}/></span><span className="finance-desk-card-arrow"><ChevronRight size={20}/></span><strong>Receipts</strong><small>View, download and print verified payment receipts.</small></button>
+          </div>
+        </section>
+        <section className="finance-desk-panel">
+          <header className="finance-desk-panel-heading"><span className="finance-desk-panel-icon"><Settings2 size={25}/></span><div><h3>Payment Operations</h3><p>Handle payments and student-specific fee changes.</p></div></header>
+          <div className="finance-desk-card-grid finance-desk-card-grid-two">
+            <button type="button" className="finance-desk-card finance-desk-card-lilac" onClick={() => { setFeePeriod('all'); setFeeTab('Payments') }}><span className="finance-desk-card-icon"><Wallet size={25}/></span><span className="finance-desk-card-arrow"><ChevronRight size={20}/></span><strong>Payment Verification</strong><small>Record and verify cash, bank, UPI and cheque payments.</small></button>
+            <button type="button" className="finance-desk-card finance-desk-card-neutral" onClick={() => setFeeTab('Fee Adjustment')}><span className="finance-desk-card-icon"><SlidersHorizontal size={25}/></span><span className="finance-desk-card-arrow"><ChevronRight size={20}/></span><strong>Fee Adjustment</strong><small>Apply scholarship, concession, waiver or additional charges for a student.</small></button>
+          </div>
+        </section>
       </section>}
       {financeRoles && activeTab !== 'Overview' && <div className="fee-subpage-back"><button type="button" onClick={() => setFeeTab('Overview')}><ArrowLeft size={16} /> Back to Finance Desk</button><span>{activeTab}</span></div>}
       {activeTab === 'Fee Records' && financeRoles && <section className="module-variant-panel fee-ledger-panel fee-records-panel">
