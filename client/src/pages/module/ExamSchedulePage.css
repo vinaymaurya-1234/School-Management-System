@@ -163,3 +163,12 @@
  .exam-bulk-header{align-items:flex-start;flex-direction:column}
  .exam-add-row-btn{width:100%;justify-content:center}
 }
+
+/* Keep the row columns aligned for roles that do not see principal-only statuses. */
+.exam-card:not(:has(.exam-status-pill)){grid-template-columns:48px minmax(180px,1fr) 145px auto}
+.exam-card:not(:has(.exam-status-pill)) .exam-time{grid-column:3;grid-row:1}
+.exam-card:not(:has(.exam-status-pill)) .exam-row-actions{grid-column:4;grid-row:1}
+@media(max-width:1050px){
+ .exam-card:has(.exam-status-pill){grid-template-columns:44px minmax(150px,1fr) 120px 140px auto}
+ .exam-card:not(:has(.exam-status-pill)){grid-template-columns:44px minmax(150px,1fr) 140px auto}
+}
