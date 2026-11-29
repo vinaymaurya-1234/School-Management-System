@@ -299,28 +299,29 @@ function ExamSchedulePage({ mode = "all" }) {
           </div>
           <span className="exam-register-hint">{loading ? 'Loading records…' : `${visibleExams.length} shown`}</span>
         </div>
-        {loading ? <div className="exam-loading"><Loader2 className="spin" size={20} /> Loading schedule...</div> : visibleExams.length ? <div className="exam-list">{visibleExams.map((exam) => {
-          const status = isPrincipal ? examStatus(exam) : ''
-          return <article className="exam-row" key={exam._id}>
-            <div className="exam-date"><strong>{new Date(exam.scheduledAt).toLocaleDateString('en-IN', { day: '2-digit' })}</strong><span>{new Date(exam.scheduledAt).toLocaleDateString('en-IN', { month: 'short' })}</span></div>
-            <div className="exam-main"><div className="exam-subject">{exam.subjectName}</div><div className="exam-meta"><span>Class {exam.class?.name}</span><span>Section {exam.section?.name}</span><span>{formatDate(exam.scheduledAt)}</span></div>{isPrincipal && <span className={`exam-status-pill ${statusClass(status)}`}>{status}</span>}</div>
-            <div className="exam-time"><Clock3 size={15} /><strong>{formatTime(exam.scheduledAt)}{exam.endsAt ? ` – ${formatTime(exam.endsAt)}` : ''}</strong></div>
-            <div className="exam-row-actions">
-              {user?.role === 'teacher' && canEnterMarks(exam) && mode !== 'schedule' && <button className="exam-enter-marks" type="button" onClick={() => setMarksExam(exam)}><FileText size={15} /> Enter marks</button>}
-              {isPrincipal && status === 'Published' && <button className="exam-enter-marks" type="button" onClick={() => navigate('/module/results')}>View results</button>}
-              {isPrincipal && status !== 'Published' && examDateHasArrived(exam) && <button className="exam-enter-marks" type="button" onClick={() => setReviewExam(exam)}><Check size={15} /> Review marks</button>}
-              {canDeleteExam(exam) && <button className="exam-delete" type="button" onClick={() => removeExam(exam)} aria-label="Remove exam"><Trash2 size={16} /></button>}
+        {loading ? <div className="exam-loading"><Loader2 className="spin" size={20} /> Loading schedule...</div> : visibleExams.length ? <div className="exam-card-grid">{visibleExams.map((exam) => {
+          const status = isPrincipal ? examStatus(exam) : '';
+          const examDate = new Date(exam.scheduledAt);
+          return <article className="exam-card" key={exam._id}>
+            <div className="exam-card-top">
+              <div className="exam-date"><strong>{examDate.toLocaleDateString('en-IN', { day: '2-digit' })}</strong><span>{examDate.toLocaleDateString('en-IN', { month: 'short' })}</span></div>
+              <div className="exam-card-heading">
+                <div className="exam-subject">{exam.subjectName}</div>
+                <div className="exam-card-meta"><span>Class {exam.class?.name}</span><span>Section {exam.section?.name}</span></div>
+              </div>
+              {isPrincipal && <span className={\`exam-status-pill \${statusClass(status)}\`}>{status}</span>}
+            </div>
+            <div className="exam-card-footer">
+              <div className="exam-time"><Clock3 size={15} /><strong>{formatTime(exam.scheduledAt)}{exam.endsAt ? \` – \${formatTime(exam.endsAt)}\` : ''}</strong></div>
+              <div className="exam-row-actions">
+                {user?.role === 'teacher' && canEnterMarks(exam) && mode !== 'schedule' && <button className="exam-enter-marks" type="button" onClick={() => setMarksExam(exam)}><FileText size={15} /> Enter marks</button>}
+                {isPrincipal && status === 'Published' && <button className="exam-enter-marks" type="button" onClick={() => navigate('/module/results')}>View results</button>}
+                {isPrincipal && status !== 'Published' && examDateHasArrived(exam) && <button className="exam-enter-marks" type="button" onClick={() => setReviewExam(exam)}><Check size={15} /> Review marks</button>}
+                {canDeleteExam(exam) && <button className="exam-delete" type="button" onClick={() => removeExam(exam)} aria-label="Remove exam"><Trash2 size={16} /></button>}
+              </div>
             </div>
           </article>
-        })}</div> : <div className="exam-empty"><div><CalendarDays size={22} /></div><h3>{viewFilter === 'completed' ? 'No past exams found' : viewFilter === 'upcoming' ? 'No upcoming exams' : 'No exams scheduled'}</h3><p>{isPrincipal ? 'Create the first exam using the Schedule exams button.' : 'No exam has been scheduled for the classes available to you yet.'}</p></div>}</section>
-
-      {isPrincipal && mode === 'all' && <section className="exam-quick-actions" aria-label="Assessment quick actions">
-        <div className="exam-quick-actions-heading"><span className="exam-eyebrow">QUICK ACTIONS</span><h2>Assessment workspace</h2><p>Schedule exams here and manage submitted marks on the Results & Publication page.</p></div>
-        <div className="exam-quick-actions-grid">
-          <button type="button" className="exam-quick-action" onClick={openForm}><span className="exam-quick-action-icon"><Plus size={18} /></span><span><strong>Schedule exams</strong><small>Create a class and section timetable</small></span><span className="exam-quick-action-arrow">↗</span></button>
-          <button type="button" className="exam-quick-action" onClick={() => navigate("/module/results")}><span className="exam-quick-action-icon"><FileText size={18} /></span><span><strong>Results & publication</strong><small>Review teacher submissions and publish approved results</small></span><span className="exam-quick-action-arrow">↗</span></button>
-        </div>
-      </section>}
+        })}</div> : <div className="exam-empty"><div><CalendarDays size={22} /></div><h3>{viewFilter === 'completed' ? 'No past exams found' : viewFilter === 'upcoming' ? 'No upcoming exams' : 'No exams scheduled'}</h3><p>{isPrincipal ? 'Create the first exam using the Schedule exams button.' : 'No exam has been scheduled for the classes available to you yet.'}</p></div></section>
 
       {marksExam && <TeacherMarksEntry exam={marksExam} onClose={() => setMarksExam(null)} />}
       {reviewExam && <PrincipalMarksReview exam={reviewExam} onClose={() => { setReviewExam(null); loadExams().catch((err) => setError(err.response?.data?.message || 'Unable to refresh exam status.')) }} />}
