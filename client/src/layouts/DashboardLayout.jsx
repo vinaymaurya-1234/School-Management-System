@@ -5,6 +5,7 @@ import StudentTopbar from '../components/layout/StudentTopbar'
 import '../styles/PremiumShell.css'
 import '../styles/PremiumPolish.css'
 import '../styles/StudentSchoolLife.css'
+import '../styles/ResponsiveYouTubeShell.css'
 
 function DashboardLayout() {
   const { user } = useAuth()
