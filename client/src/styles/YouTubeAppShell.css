@@ -447,3 +447,81 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Consistent YouTube-like content surfaces across every role and module. */
+.youtube-school-app .premium-page-content {
+  color: #171717;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.youtube-school-app .premium-page-content :where(h1, h2, h3) {
+  color: #171717;
+  letter-spacing: -.035em;
+}
+
+.youtube-school-app .premium-page-content :where(.page-heading-row h1, .module-title-line h1, .principal-module-heading h1) {
+  font-size: clamp(25px, 2.5vw, 34px) !important;
+  line-height: 1.16 !important;
+  font-weight: 750 !important;
+  letter-spacing: -.045em !important;
+}
+
+.youtube-school-app .premium-page-content :where(.stat-card, .section-card, .module-stat, .module-variant-panel, .module-variant-shell, .directory-full-panel, .teacher-dashboard-panel, .attendance-register-card, .attendance-summary-card, .fee-cycle-panel, .fee-ledger-panel, .fee-attention-panel, .reports-panel, .reports-kpi, .principal-report-card) {
+  min-width: 0;
+  border: 1px solid #e8e8e8 !important;
+  border-radius: 13px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+.youtube-school-app .premium-page-content :where(.stat-card:hover, .section-card:hover, .module-stat:hover, .reports-panel:hover, .reports-kpi:hover) {
+  transform: none;
+  box-shadow: 0 3px 12px rgba(0,0,0,.045) !important;
+}
+
+.youtube-school-app .premium-page-content :where(.primary-button, .primary-action, button.primary, .module-primary-action) {
+  border-radius: 9px !important;
+}
+
+.youtube-school-app .premium-page-content :where(input, select, textarea) {
+  border-radius: 9px;
+}
+
+.youtube-school-app .premium-page-content :where(table) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.youtube-school-app .premium-page-content :where(th) {
+  background: #f7f7f7;
+  color: #555;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.youtube-school-app .premium-page-content :where(td, th) {
+  border-color: #ededed;
+}
+
+.youtube-school-app .premium-page-content :where(tbody tr:hover) {
+  background: #fafafa;
+}
+
+.youtube-school-app .premium-page-content :where(.page-heading-row, .module-heading, .module-heading-row) {
+  border-color: #e9e9e9 !important;
+}
+
+.youtube-school-app .premium-page-content :where(.eyebrow) {
+  color: #777 !important;
+}
+
+.youtube-school-app .premium-page-content :where(.module-toolbar, .attendance-filter-bar, .filter-toolbar) {
+  min-width: 0;
+  border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+  :root { --yt-header-height: 112px; }
+}
