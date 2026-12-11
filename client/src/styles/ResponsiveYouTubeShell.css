@@ -1,0 +1,397 @@
+/* Shared responsive shell and YouTube-inspired navigation refinement.
+   Loaded after the existing design layers so these rules correct their
+   conflicting viewport and min-content sizing without changing page logic. */
+
+:root {
+  color-scheme: light;
+  --school-ink: #171717;
+  --school-muted: #737373;
+  --school-line: #e8e8e6;
+  --school-canvas: #fafaf9;
+  --school-surface: #fff;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 320px;
+}
+
+html {
+  overflow-x: clip;
+  background: var(--school-canvas);
+}
+
+body {
+  overflow-x: clip;
+  background: var(--school-canvas) !important;
+}
+
+#root,
+.premium-app-shell,
+.student-app-shell {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.premium-app-shell {
+  overflow-x: clip;
+}
+
+.premium-page-content {
+  width: min(100%, 1600px);
+  max-width: 1600px;
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 2.4vw, 38px);
+}
+
+.premium-page-content > *,
+.premium-page-content main,
+.premium-page-content section,
+.premium-page-content article,
+.principal-module-page,
+.teacher-module-page,
+.module-page,
+.dashboard-page,
+.page-shell,
+.principal-dashboard,
+.teacher-dashboard,
+.student-dashboard,
+.parent-dashboard,
+.accountant-dashboard {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.premium-page-content img,
+.premium-page-content video,
+.premium-page-content canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+.premium-page-content input,
+.premium-page-content select,
+.premium-page-content textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.premium-page-content table {
+  max-width: 100%;
+}
+
+.premium-page-content :where(.table-wrap, .table-responsive, .reports-table-wrap, .data-table-wrap, .fee-table-wrap, .attendance-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Compact desktop chrome: clear navigation, centered search and account actions. */
+.premium-topbar {
+  min-width: 0;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 520px) auto;
+  gap: clamp(10px, 1.8vw, 26px);
+  padding-inline: clamp(16px, 2.5vw, 38px);
+}
+
+.premium-nav-scroll,
+.premium-nav,
+.premium-search,
+.premium-actions {
+  min-width: 0;
+}
+
+.premium-nav-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.premium-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.premium-nav {
+  width: max-content;
+  min-width: 0;
+}
+
+.premium-search {
+  width: 100%;
+  max-width: 520px;
+}
+
+.premium-search-results {
+  z-index: 1300;
+  max-width: min(520px, calc(100vw - 24px));
+}
+
+.mobile-app-nav {
+  padding-left: max(6px, env(safe-area-inset-left));
+  padding-right: max(6px, env(safe-area-inset-right));
+}
+
+/* Reports dashboard: allow every grid item to shrink inside the viewport. */
+.reports-command-header,
+.reports-kpi-grid,
+.reports-main-grid,
+.reports-detail-grid,
+.reports-bottom-strip,
+.reports-panel,
+.reports-kpi {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.reports-kpi-grid,
+.reports-main-grid,
+.reports-detail-grid {
+  grid-template-columns: repeat( auto-fit, minmax(min(100%, 230px), 1fr) );
+}
+
+.reports-table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.reports-table {
+  width: 100%;
+  min-width: 510px;
+}
+
+.principal-report-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.report-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+
+@media (max-width: 900px) {
+  .premium-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+    min-height: 0 !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 42px 44px;
+    gap: 9px 10px;
+    padding: max(8px, env(safe-area-inset-top)) 14px 10px !important;
+  }
+
+  .premium-topbar::before {
+    content: "SchoolOS";
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    color: #171717;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.65px;
+  }
+
+  .premium-nav-scroll {
+    display: none !important;
+  }
+
+  .premium-actions {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    gap: 7px;
+  }
+
+  .premium-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+    height: 44px !important;
+    min-height: 44px;
+    padding-inline: 13px;
+  }
+
+  .premium-page-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    margin: 0;
+    padding: 18px 14px calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .premium-page-content > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .page-heading-row {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .reports-command-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .reports-kpi-grid,
+  .reports-main-grid,
+  .reports-detail-grid,
+  .principal-report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reports-main-grid > *,
+  .reports-detail-grid > * {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .premium-page-content {
+    padding: 15px 12px calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .premium-page-content :where(.principal-module-page, .module-page, .dashboard-page, .page-shell) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+  }
+
+  .reports-command-header {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .reports-command-header h2 {
+    overflow-wrap: anywhere;
+    font-size: clamp(25px, 7vw, 32px);
+  }
+
+  .reports-command-header .principal-report-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .reports-command-header .principal-report-actions > * {
+    min-width: 0;
+    flex: 1 1 130px;
+  }
+
+  .reports-kpi-grid,
+  .reports-main-grid,
+  .reports-detail-grid,
+  .principal-report-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .reports-kpi,
+  .reports-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 15px;
+  }
+
+  .reports-table-wrap {
+    margin-inline: 0;
+  }
+
+  .reports-bottom-strip {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .principal-report-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .principal-report-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .principal-report-actions > * {
+    flex: 1 1 130px;
+  }
+
+  .module-toolbar,
+  .module-heading,
+  .module-page-header {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .module-toolbar > *,
+  .module-heading > *,
+  .module-page-header > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-card {
+    width: min(100%, 560px);
+    max-width: 100%;
+  }
+
+  .premium-app-shell .mobile-app-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .premium-topbar {
+    padding-inline: 10px !important;
+  }
+
+  .premium-page-content {
+    padding-inline: 10px !important;
+  }
+
+  .premium-icon-button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .reports-kpi,
+  .reports-panel {
+    padding: 13px;
+    border-radius: 13px;
+  }
+
+  .reports-kpi > strong {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-app-nav-item {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-app-shell *,
+  .student-app-shell * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
