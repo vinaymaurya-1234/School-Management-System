@@ -7,6 +7,7 @@ import Login from '../pages/auth/Login'
 import FirstLoginPasswordPage from '../pages/auth/FirstLoginPasswordPage'
 import PrincipalDashboard from '../pages/principal/PrincipalDashboard'
 import PrincipalWorkspacePreview from '../pages/principal/PrincipalWorkspacePreview'
+import AllPagesDemo from '../pages/module/AllPagesDemo'
 import PrincipalProfilePage from '../pages/principal/PrincipalProfilePage'
 import PrincipalModulePage from '../pages/module/PrincipalModulePage'
 import PrincipalStudentsPage from '../pages/module/PrincipalStudentsPage'
@@ -136,6 +137,7 @@ function AppRoutes() {
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard/principal" element={<RoleRoute role={ROLES.PRINCIPAL}><PermissionRoute permission="dashboard.view"><PrincipalDashboard /></PermissionRoute></RoleRoute>} />
           <Route path="/principal-workspace-preview" element={<RoleRoute role={ROLES.PRINCIPAL}><PermissionRoute permission="dashboard.view"><PrincipalWorkspacePreview /></PermissionRoute></RoleRoute>} />
+          <Route path="/all-pages-demo" element={<RoleRoute role={ROLES.PRINCIPAL}><PermissionRoute permission="dashboard.view"><AllPagesDemo /></PermissionRoute></RoleRoute>} />
           <Route path="/dashboard/teacher" element={<RoleRoute role={ROLES.TEACHER}><PermissionRoute permission="dashboard.view"><TeacherDashboard /></PermissionRoute></RoleRoute>} />
           <Route path="/dashboard/student" element={<RoleRoute role={ROLES.STUDENT}><PermissionRoute permission="dashboard.view"><StudentDashboard /></PermissionRoute></RoleRoute>} />
           <Route path="/dashboard/parent" element={<RoleRoute role={ROLES.PARENT}><PermissionRoute permission="dashboard.view"><ParentDashboard /></PermissionRoute></RoleRoute>} />
