@@ -12,7 +12,6 @@ import '../styles/PremiumPolish.css'
 import '../styles/StudentSchoolLife.css'
 import '../styles/ResponsiveYouTubeShell.css'
 import '../styles/YouTubeAppShell.css'
-import '../styles/SchoolOSVisualRefresh.css'
 
 const roleNavigation = {
   principal: [
